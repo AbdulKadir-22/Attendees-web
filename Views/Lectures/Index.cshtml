@@ -48,7 +48,7 @@ else
     <div class="lecture-grid" id="lectureGrid">
         @foreach (var lecture in Model.OrderByDescending(l => l.Date))
         {
-            var isPast = lecture.Date.Date < DateTime.UtcNow.Date;
+            var isPast = lecture.Date.Date < DateTime.Today;
 
             <div class="lecture-card" data-title="@lecture.LectureTitle.ToLower()">
                 <!-- Top row: title + status badge -->
@@ -83,25 +83,35 @@ else
                     </span>
                 </div>
 
-                <!-- Attendance row (placeholder) -->
-                <div class="lecture-attendence-row">
-                    <span class="lecture-att-label">Total Present:</span>
-                    <span class="lecture-att-value">0%</span>
-                </div>
-                <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill grey" style="width:0%"></div>
-                </div>
+                <!-- Attendance row -->
+                @if (isPast)
+                {
+                    var percentage = ((Dictionary<string, double>)ViewBag.LectureStats)[lecture.Id];
+                    <div class="lecture-attendence-row">
+                        <span class="lecture-att-label">Attendance:</span>
+                        <span class="lecture-att-value">@percentage%</span>
+                    </div>
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar-fill @(percentage >= 75 ? "green" : percentage >= 50 ? "yellow" : "red")" style="width:@percentage%"></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="lecture-attendence-row">
+                        <span class="lecture-att-label">Attendance:</span>
+                        <span class="lecture-att-value" style="color:var(--text-muted); font-weight:400;">Not started</span>
+                    </div>
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar-fill grey" style="width:0%"></div>
+                    </div>
+                }
 
                 <!-- Actions -->
                 <div class="lecture-card-actions">
-                    @if (isPast)
-                    {
-                        <a class="btn-view-lecture" href="#">View Details</a>
-                    }
-                    else
-                    {
-                        <a class="btn-manage" href="#">Manage</a>
-                    }
+                    <a class="btn-manage" asp-controller="Attendance" asp-action="Mark" 
+                       asp-route-lectureId="@lecture.Id" asp-route-courseId="@courseId">
+                        Manage Attendance
+                    </a>
 
                     <form asp-action="Delete" asp-controller="Lectures"
                           asp-route-id="@lecture.Id" asp-route-courseId="@courseId"

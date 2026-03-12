@@ -1,0 +1,121 @@
+@model List<attendees.DTOs.StudentAttendanceMetadataDto>
+@{
+    var lecture = (attendees.Models.Lecture)ViewBag.Lecture;
+    var course  = (attendees.Models.Course)ViewBag.Course;
+    var lectureId = (string)ViewBag.LectureId;
+    var courseId  = (string)ViewBag.CourseId;
+    ViewData["Title"] = $"Mark Attendance — {lecture.LectureTitle}";
+}
+
+<form asp-action="Save" asp-controller="Attendance" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="lectureId" value="@lectureId" />
+    <input type="hidden" name="courseId" value="@courseId" />
+
+    <!-- Top header override -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:28px;">
+        <div style="display:flex; align-items:center; gap:16px;">
+            <div style="font-size:24px; font-weight:800; color:var(--text-primary);">@course.CourseName</div>
+            <span class="badge-lecture">@lecture.LectureTitle</span>
+        </div>
+        
+        <div style="display:flex; align-items:center; gap:20px;">
+            <div class="badge-count">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                </svg>
+                Students: @Model.Count
+            </div>
+            <button type="submit" class="btn-primary" style="background:#E67E22; border:none; box-shadow:0 4px 14px rgba(230,126,34,0.3);">
+                Save Changes
+            </button>
+        </div>
+    </div>
+
+    <div class="mark-attendance-grid">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var student = Model[i];
+            var initials = string.Join("", student.Name.Split(' ').Select(x => x[0])).ToUpper();
+            if (initials.Length > 2) initials = initials.Substring(0, 2);
+
+            <div class="att-student-card">
+                <input type="hidden" name="attendanceList[@i].StudentId" value="@student.StudentId" />
+                
+                <div class="att-student-info">
+                    <div class="att-avatar">@initials</div>
+                    <div>
+                        <div class="att-name">@student.Name</div>
+                        <div class="att-enr">@student.EnrollmentNumber</div>
+                    </div>
+                </div>
+
+                <div class="att-actions">
+                    <!-- Present Radio -->
+                    <label class="radio-btn present">
+                        <input type="radio" name="attendanceList[@i].Status" value="Present" 
+                               @(student.Status == attendees.Models.AttendanceStatus.Present || student.Status == null ? "checked" : "") 
+                               onchange="updateSummary()" />
+                        <svg class="icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </label>
+
+                    <!-- Absent Radio -->
+                    <label class="radio-btn absent">
+                        <input type="radio" name="attendanceList[@i].Status" value="Absent" 
+                               @(student.Status == attendees.Models.AttendanceStatus.Absent ? "checked" : "")
+                               onchange="updateSummary()" />
+                        <svg class="icon-cross" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </label>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Sticky Bottom Bar -->
+    <div class="att-bottom-bar">
+        <div class="att-summary">
+            <div class="summary-item">
+                <span class="summary-dot p"></span>
+                Present: <span id="countPresent">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-dot a"></span>
+                Absent: <span id="countAbsent">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-dot u"></span>
+                Unmarked: <span id="countUnmarked">0</span>
+            </div>
+        </div>
+
+        <div class="att-btns">
+            <a href="@Url.Action("Index", "Lectures", new { courseId })" class="btn-cancel btn-discard">Discard Session</a>
+            <button type="submit" class="btn-primary btn-complete" style="background:#E67E22;">Complete Attendance</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function updateSummary() {
+            const total = @Model.Count;
+            const presents = document.querySelectorAll('input[type="radio"][value="Present"]:checked').length;
+            const absents  = document.querySelectorAll('input[type="radio"][value="Absent"]:checked').length;
+            
+            // Logic: Status is either Present or Absent. "Unmarked" in UI logic is for students not yet processed, 
+            // but our Default is Present. Let's adjust for clarity.
+            // If they are all defaulted to Present, Unmarked will be 0.
+            
+            document.getElementById('countPresent').innerText = presents;
+            document.getElementById('countAbsent').innerText  = absents;
+            document.getElementById('countUnmarked').innerText = total - (presents + absents);
+        }
+
+        // Run once on load
+        document.addEventListener('DOMContentLoaded', updateSummary);
+    </script>
+}

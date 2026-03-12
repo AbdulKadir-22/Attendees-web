@@ -49,17 +49,24 @@ else
     <div class="student-grid" id="studentGrid">
         @foreach (var student in Model)
         {
+            var percentage = ((Dictionary<string, double>)ViewBag.StudentStats)[student.Id];
+            var initials = string.Join("", student.Name.Split(' ').Select(x => x[0])).ToUpper();
+            if (initials.Length > 2) initials = initials.Substring(0, 2);
+
             <div class="student-card" data-name="@student.Name.ToLower()" data-enr="@student.EnrollmentNumber.ToLower()">
                 <div class="student-card-top">
-                    <div>
-                        <div class="student-name">@student.Name</div>
-                        <div class="student-enrollment">ID: @student.EnrollmentNumber</div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="att-avatar" style="width:36px;height:36px;font-size:12px;">@initials</div>
+                        <div>
+                            <div class="student-name">@student.Name</div>
+                            <div class="student-enrollment">ID: @student.EnrollmentNumber</div>
+                        </div>
                     </div>
-                    <span class="att-pct zero">0%</span>
+                    <span class="att-pct @(percentage >= 75 ? "green" : percentage >= 50 ? "yellow" : "red")">@percentage%</span>
                 </div>
 
                 <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill grey" style="width:0%"></div>
+                    <div class="progress-bar-fill @(percentage >= 75 ? "green" : percentage >= 50 ? "yellow" : "red")" style="width:@percentage%"></div>
                 </div>
 
                 <div class="student-card-footer">

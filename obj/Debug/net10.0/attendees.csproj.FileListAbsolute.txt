@@ -103,4 +103,4 @@ d:\Studies and College\4th Sem\.NET\Program\attendees\obj\Debug\net10.0\refint\a
 d:\Studies and College\4th Sem\.NET\Program\attendees\obj\Debug\net10.0\attendees.pdb
 d:\Studies and College\4th Sem\.NET\Program\attendees\obj\Debug\net10.0\attendees.genruntimeconfig.cache
 d:\Studies and College\4th Sem\.NET\Program\attendees\obj\Debug\net10.0\ref\attendees.dll
-d:\Studies and College\4th Sem\.NET\Program\attendees\obj\Debug\net10.0\compressed\eflecufi0t-{0}-eoss1mimdm-eoss1mimdm.gz
+D:\Studies and College\4th Sem\.NET\Program\attendees\obj\Debug\net10.0\compressed\eflecufi0t-{0}-2wdg8xrx8a-2wdg8xrx8a.gz

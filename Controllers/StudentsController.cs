@@ -6,13 +6,18 @@ namespace attendees.Controllers;
 
 public class StudentsController : Controller
 {
-    private readonly IStudentService _studentService;
-    private readonly ICourseService  _courseService;
+    private readonly IStudentService    _studentService;
+    private readonly ICourseService     _courseService;
+    private readonly IAttendanceService _attendanceService;
 
-    public StudentsController(IStudentService studentService, ICourseService courseService)
+    public StudentsController(
+        IStudentService studentService, 
+        ICourseService courseService,
+        IAttendanceService attendanceService)
     {
-        _studentService = studentService;
-        _courseService  = courseService;
+        _studentService    = studentService;
+        _courseService     = courseService;
+        _attendanceService = attendanceService;
     }
 
     // GET /Students/Index?courseId=...
@@ -25,9 +30,19 @@ public class StudentsController : Controller
         if (course is null) return NotFound();
 
         var students = await _studentService.GetStudentsByCourseAsync(courseId);
+        
+        // Calculate percentages
+        var studentStats = new Dictionary<string, double>();
+        foreach (var student in students)
+        {
+            var percentage = await _attendanceService.GetStudentAttendancePercentageAsync(student.Id, courseId);
+            studentStats[student.Id] = percentage;
+        }
 
         ViewBag.Course   = course;
         ViewBag.CourseId = courseId;
+        ViewBag.StudentStats = studentStats;
+        
         return View(students);
     }
 
