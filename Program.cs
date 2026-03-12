@@ -4,6 +4,8 @@ using attendees.Repositories.Mongo;
 using attendees.Services.Interfaces;
 using attendees.Services.Implementations;
 
+DotNetEnv.Env.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
