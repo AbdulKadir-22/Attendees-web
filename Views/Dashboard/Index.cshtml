@@ -1,0 +1,64 @@
+@model IEnumerable<attendees.Models.Course>
+@{
+    ViewData["Title"] = "Courses Dashboard";
+}
+
+<p class="page-subtitle">Manage your active classes and student attendance performance.</p>
+
+<div class="course-grid">
+
+    @foreach (var course in Model)
+    {
+        <a class="course-card" asp-controller="Lectures" asp-action="Index" asp-route-courseId="@course.Id">
+            <div class="card-top">
+                <div class="card-icon-wrap">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6C5CE7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                </div>
+                <span class="badge-active">ACTIVE</span>
+            </div>
+
+            <div>
+                <div class="card-title">@course.CourseCode</div>
+                <div class="card-code">@course.CourseName</div>
+            </div>
+
+            <div>
+                <div class="card-stat" style="margin-bottom:8px;">
+                    <span class="card-stat-label">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        Total Students
+                    </span>
+                    <span class="card-stat-value">0</span>
+                </div>
+
+                <div class="card-stat">
+                    <span class="card-stat-label">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Average Attendance
+                    </span>
+                    <span class="card-stat-value" style="display:flex;align-items:center;gap:6px;">
+                        0% <span class="stat-dot"></span>
+                    </span>
+                </div>
+
+                <div class="progress-bar-wrap" style="margin-top:10px;">
+                    <div class="progress-bar-fill" style="width:0%"></div>
+                </div>
+            </div>
+        </a>
+    }
+
+    <!-- Add New Course card -->
+    <div class="card-add-new" onclick="openCourseModal()">
+        <div class="card-add-new-icon">+</div>
+        <span>Add New Course</span>
+    </div>
+
+</div>

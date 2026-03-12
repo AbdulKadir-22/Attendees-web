@@ -1,0 +1,176 @@
+@model IEnumerable<attendees.Models.Lecture>
+@{
+    var course   = (attendees.Models.Course)ViewBag.Course;
+    var courseId = (string)ViewBag.CourseId;
+    ViewData["Title"] = $"{course.CourseCode} — Lectures";
+}
+
+<a class="back-link" asp-controller="Dashboard" asp-action="Index">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back to Dashboard
+</a>
+
+<!-- Page header -->
+<div class="list-header">
+    <div>
+        <div class="list-title">@course.CourseCode</div>
+        <div class="list-subtitle">Course Detail — Lecture Overview</div>
+    </div>
+    <div class="list-header-actions">
+        <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="search-input" id="lectureSearch" type="text" placeholder="Search lectures..." oninput="filterLectures()" />
+        </div>
+        <a class="btn-export" asp-controller="Lectures" asp-action="Create" asp-route-courseId="@courseId">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Lecture
+        </a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-text">No lectures scheduled yet</div>
+        <div class="empty-state-sub">Create the first lecture for @course.CourseCode.</div>
+        <a class="btn-export" style="display:inline-flex;" asp-controller="Lectures" asp-action="Create" asp-route-courseId="@courseId">+ Add Lecture</a>
+    </div>
+}
+else
+{
+    <div class="lecture-grid" id="lectureGrid">
+        @foreach (var lecture in Model.OrderByDescending(l => l.Date))
+        {
+            var isPast = lecture.Date.Date < DateTime.UtcNow.Date;
+
+            <div class="lecture-card" data-title="@lecture.LectureTitle.ToLower()">
+                <!-- Top row: title + status badge -->
+                <div class="lecture-card-top">
+                    <div class="lecture-title">@lecture.LectureTitle</div>
+                    @if (isPast)
+                    {
+                        <span class="badge-completed">COMPLETED</span>
+                    }
+                    else
+                    {
+                        <span class="badge-scheduled">SCHEDULED</span>
+                    }
+                </div>
+
+                <!-- Meta: venue + time -->
+                <div class="lecture-meta">
+                    @if (!string.IsNullOrWhiteSpace(lecture.Location))
+                    {
+                        <span class="lecture-meta-item">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            Venue: @lecture.Location
+                        </span>
+                    }
+                    <span class="lecture-meta-item">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        @lecture.Time &nbsp;· &nbsp;@lecture.Date.ToString("dd MMM yyyy")
+                    </span>
+                </div>
+
+                <!-- Attendance row (placeholder) -->
+                <div class="lecture-attendence-row">
+                    <span class="lecture-att-label">Total Present:</span>
+                    <span class="lecture-att-value">0%</span>
+                </div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill grey" style="width:0%"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="lecture-card-actions">
+                    @if (isPast)
+                    {
+                        <a class="btn-view-lecture" href="#">View Details</a>
+                    }
+                    else
+                    {
+                        <a class="btn-manage" href="#">Manage</a>
+                    }
+
+                    <form asp-action="Delete" asp-controller="Lectures"
+                          asp-route-id="@lecture.Id" asp-route-courseId="@courseId"
+                          method="post" onsubmit="return confirm('Delete this lecture?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" style="background:none;border:none;color:#E74C3C;font-size:12px;font-weight:600;cursor:pointer;padding:4px;">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Floating bottom action bar -->
+<div class="lecture-page-fab">
+    <a class="btn-export" asp-controller="Students" asp-action="Index" asp-route-courseId="@courseId">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+        Student List
+    </a>
+    <button class="btn-add-student" onclick="openStudentModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>
+            <line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+        Add Student
+    </button>
+</div>
+
+<!-- Inline Add Student modal (reuse styles from layout) -->
+<div class="modal-overlay" id="studentModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeStudentModal()" type="button">&times;</button>
+        <div class="modal-title">Add Student</div>
+        <div class="modal-subtitle">Student will be added to the current class roster.</div>
+        <form method="post" asp-controller="Students" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CourseId" value="@courseId" />
+            <div class="form-group">
+                <label class="form-label" for="sName">Student Name</label>
+                <input class="form-control" id="sName" name="Name" type="text" placeholder="Enter name" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="sEnr">Enrollment Number</label>
+                <input class="form-control" id="sEnr" name="EnrollmentNumber" type="text" placeholder="Enter enrollment number" required />
+            </div>
+            <button type="submit" class="btn-primary">Add Student</button>
+            <button type="button" class="btn-cancel" onclick="closeStudentModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openStudentModal()  { document.getElementById('studentModal').classList.add('open'); }
+    function closeStudentModal() { document.getElementById('studentModal').classList.remove('open'); }
+    document.getElementById('studentModal').addEventListener('click', function(e) {
+        if (e.target === this) closeStudentModal();
+    });
+
+    function filterLectures() {
+        const q     = document.getElementById('lectureSearch').value.toLowerCase();
+        const cards = document.querySelectorAll('#lectureGrid .lecture-card');
+        cards.forEach(card => {
+            card.style.display = card.dataset.title.includes(q) ? '' : 'none';
+        });
+    }
+</script>
+}

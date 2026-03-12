@@ -1,0 +1,121 @@
+@model IEnumerable<attendees.Models.Student>
+@{
+    var course   = (attendees.Models.Course)ViewBag.Course;
+    var courseId = (string)ViewBag.CourseId;
+    ViewData["Title"] = $"List — {course.CourseCode}";
+}
+
+<a class="back-link" asp-controller="Lectures" asp-action="Index" asp-route-courseId="@courseId">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back to Lectures
+</a>
+
+<!-- List header -->
+<div class="list-header">
+    <div>
+        <div class="list-title">List — @course.CourseCode</div>
+        <div class="list-subtitle">@Model.Count() Students Enrolled</div>
+    </div>
+    <div class="list-header-actions">
+        <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="search-input" id="studentSearch" type="text" placeholder="Search student..." oninput="filterStudents()" />
+        </div>
+        <button class="btn-add-student" onclick="openStudentModal()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Student
+        </button>
+    </div>
+</div>
+
+<!-- Student grid -->
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-state-icon">👤</div>
+        <div class="empty-state-text">No students enrolled yet</div>
+        <div class="empty-state-sub">Click "Add Student" to enroll the first student in this course.</div>
+        <button class="btn-add-student" onclick="openStudentModal()">+ Add Student</button>
+    </div>
+}
+else
+{
+    <div class="student-grid" id="studentGrid">
+        @foreach (var student in Model)
+        {
+            <div class="student-card" data-name="@student.Name.ToLower()" data-enr="@student.EnrollmentNumber.ToLower()">
+                <div class="student-card-top">
+                    <div>
+                        <div class="student-name">@student.Name</div>
+                        <div class="student-enrollment">ID: @student.EnrollmentNumber</div>
+                    </div>
+                    <span class="att-pct zero">0%</span>
+                </div>
+
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill grey" style="width:0%"></div>
+                </div>
+
+                <div class="student-card-footer">
+                    <form asp-action="Delete" asp-controller="Students" asp-route-id="@student.Id"
+                          asp-route-courseId="@courseId" method="post"
+                          onsubmit="return confirm('Remove @student.Name from this course?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-view-details" style="color:#E74C3C;margin-right:12px;">Remove</button>
+                    </form>
+                    <a class="btn-view-details" href="#">View Details</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Add Student Modal -->
+<div class="modal-overlay" id="studentModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeStudentModal()" type="button">&times;</button>
+        <div class="modal-title">Add Student</div>
+        <div class="modal-subtitle">Student will be added to the current class roster.</div>
+
+        <form method="post" asp-controller="Students" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CourseId" value="@courseId" />
+            <div class="form-group">
+                <label class="form-label" for="studentName">Student Name</label>
+                <input class="form-control" id="studentName" name="Name" type="text" placeholder="Enter name" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="studentEnr">Enrollment Number</label>
+                <input class="form-control" id="studentEnr" name="EnrollmentNumber" type="text" placeholder="Enter enrollment number" required />
+            </div>
+            <button type="submit" class="btn-primary">Add Student</button>
+            <button type="button" class="btn-cancel" onclick="closeStudentModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openStudentModal()  { document.getElementById('studentModal').classList.add('open'); }
+    function closeStudentModal() { document.getElementById('studentModal').classList.remove('open'); }
+    document.getElementById('studentModal').addEventListener('click', function(e) {
+        if (e.target === this) closeStudentModal();
+    });
+
+    function filterStudents() {
+        const q     = document.getElementById('studentSearch').value.toLowerCase();
+        const cards = document.querySelectorAll('#studentGrid .student-card');
+        cards.forEach(card => {
+            const name = card.dataset.name || '';
+            const enr  = card.dataset.enr || '';
+            card.style.display = (name.includes(q) || enr.includes(q)) ? '' : 'none';
+        });
+    }
+</script>
+}

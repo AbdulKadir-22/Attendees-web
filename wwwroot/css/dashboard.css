@@ -1,0 +1,992 @@
+/* =========================================================
+   Attendees – Dashboard Design System
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ── CSS Variables ──────────────────────────────────────── */
+:root {
+    --accent:        #6C5CE7;
+    --accent-light:  #EAE7FB;
+    --accent-hover:  #5a4bd1;
+    --bg-app:        #F0EFF8;
+    --bg-sidebar:    #FFFFFF;
+    --bg-card:       #FFFFFF;
+    --text-primary:  #1E1E2D;
+    --text-muted:    #8A8AA0;
+    --text-label:    #5C5C73;
+    --border:        #E5E4EF;
+    --green:         #00C896;
+    --sidebar-w:     160px;
+    --header-h:      64px;
+    --radius-card:   16px;
+    --radius-btn:    10px;
+    --shadow-card:   0 2px 12px rgba(108,92,231,.07);
+}
+
+/* ── Reset / Base ────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: inherit; }
+
+/* ── App Shell ───────────────────────────────────────────── */
+.app-shell {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+}
+
+.sidebar-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sidebar-profile-info {
+    overflow: hidden;
+}
+
+.sidebar-profile-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-profile-role {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+/* Nav items */
+.sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-label);
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+}
+
+.sidebar-nav-item:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.sidebar-nav-item.active {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.sidebar-nav-item svg { flex-shrink: 0; }
+
+.sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 14px 10px 4px;
+}
+
+.sidebar-course-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-label);
+    transition: background .15s, color .15s;
+}
+
+.sidebar-course-item:hover,
+.sidebar-course-item.active {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.sidebar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.sidebar-course-item.active .sidebar-dot { background: var(--accent); }
+
+.sidebar-spacer { flex: 1; }
+
+.sidebar-signout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #E74C3C;
+    transition: background .15s;
+}
+
+.sidebar-signout:hover { background: #FDECEA; }
+
+/* ── Main area ───────────────────────────────────────────── */
+.main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Top header */
+.top-header {
+    height: var(--header-h);
+    background: var(--bg-app);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    flex-shrink: 0;
+}
+
+.top-header-title {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.top-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.btn-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+    background: var(--bg-card);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-label);
+    transition: border-color .15s;
+}
+
+.btn-filter:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Page content scroll area */
+.page-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 32px 32px;
+}
+
+.page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+/* ── Course Card Grid ────────────────────────────────────── */
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.course-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+    color: inherit;
+}
+
+.course-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(108,92,231,.13);
+}
+
+/* Card top row */
+.card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.card-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge-active {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #27AE60;
+    background: #E8F8F0;
+    border: 1px solid #B7EDD0;
+    padding: 3px 8px;
+    border-radius: 20px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.card-code {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Card stats */
+.card-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-label);
+}
+
+.card-stat-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.card-stat-value {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.stat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+/* Progress bar */
+.progress-bar-wrap {
+    height: 4px;
+    background: #EBEBF5;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #A29BFE);
+    border-radius: 999px;
+    transition: width .4s;
+}
+
+/* ── Add-New card (dashed) ────────────────────────────────── */
+.card-add-new {
+    background: transparent;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-card);
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color .2s, color .2s, background .2s;
+}
+
+.card-add-new:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+}
+
+.card-add-new-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    line-height: 1;
+}
+
+/* ── Modal ────────────────────────────────────────────────── */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 32px 32px 28px;
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    animation: modal-in .2s ease;
+}
+
+@keyframes modal-in {
+    from { opacity:0; transform: translateY(12px) scale(.97); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+.modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text-muted);
+    line-height: 1;
+    padding: 4px;
+}
+
+.modal-close:hover { color: var(--text-primary); }
+
+.modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.modal-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+/* ── Form elements ───────────────────────────────────────── */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-label);
+    margin-bottom: 6px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: #FAFAFA;
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+}
+
+.form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,92,231,.12);
+    background: #fff;
+}
+
+.form-control::placeholder { color: #C0C0D0; }
+.field-validation-error { color: #E74C3C; font-size: 12px; margin-top: 4px; display: block; }
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn-primary {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-btn);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    transition: background .15s, transform .1s;
+}
+
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-cancel {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 8px;
+    border-radius: var(--radius-btn);
+    transition: background .15s, color .15s;
+}
+
+.btn-cancel:hover { background: #F2F2F8; color: var(--text-primary); }
+
+/* ── Details page ────────────────────────────────────────── */
+.details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.details-title {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.details-code {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.details-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 20px;
+}
+
+.details-section-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.details-placeholder {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-btn);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    background: none;
+    transition: background .15s;
+}
+
+.btn-outline:hover { background: var(--accent-light); }
+
+.btn-danger-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border: 1.5px solid #E74C3C;
+    border-radius: var(--radius-btn);
+    color: #E74C3C;
+    font-size: 13px;
+    font-weight: 600;
+    background: none;
+    transition: background .15s;
+    cursor: pointer;
+}
+
+.btn-danger-outline:hover { background: #FDECEA; }
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    transition: color .15s;
+}
+
+.back-link:hover { color: var(--accent); }
+
+/* ── Student List Page ───────────────────────────────────── */
+.list-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.list-title {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.list-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.list-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-wrap {
+    position: relative;
+}
+
+.search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-input {
+    padding: 9px 14px 9px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-btn);
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    outline: none;
+    width: 200px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,92,231,.10);
+}
+
+.btn-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-btn);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+    text-decoration: none;
+}
+
+.btn-export:hover { background: var(--accent-hover); color: #fff; }
+
+.btn-add-student {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-btn);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.btn-add-student:hover { background: var(--accent-hover); }
+
+/* ── Student Card ────────────────────────────────────────── */
+.student-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.student-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 20px 22px 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108,92,231,.12);
+}
+
+.student-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.student-name {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.student-enrollment {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Attendance % colour coding */
+.att-pct {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.att-pct.high   { color: #27AE60; }
+.att-pct.mid    { color: #F39C12; }
+.att-pct.low    { color: #E74C3C; }
+.att-pct.zero   { color: var(--text-muted); }
+
+/* Progress bar colour variants */
+.progress-bar-fill.green  { background: linear-gradient(90deg, #27AE60, #6FCF97); }
+.progress-bar-fill.orange { background: linear-gradient(90deg, #F39C12, #F6D365); }
+.progress-bar-fill.red    { background: linear-gradient(90deg, #E74C3C, #EB5757); }
+.progress-bar-fill.grey   { background: #D0D0E0; }
+
+.student-card-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-view-details {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: opacity .15s;
+    text-decoration: none;
+}
+
+.btn-view-details:hover { opacity: .7; color: var(--accent); }
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: .4;
+}
+
+.empty-state-text {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.empty-state-sub {
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+
+/* ── Lecture List Page ───────────────────────────────────── */
+
+/* Lecture card grid — 2 columns */
+.lecture-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+}
+
+.lecture-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 20px 22px 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+}
+
+.lecture-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108,92,231,.12);
+}
+
+/* Card top row */
+.lecture-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.lecture-title {
+    font-size: 15px;
+    font-weight: 700;
+    flex: 1;
+    padding-right: 10px;
+}
+
+/* Status badges */
+.badge-scheduled {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #6C5CE7;
+    background: #EAE7FB;
+    border: 1px solid #C5BCF7;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.badge-completed {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #27AE60;
+    background: #E8F8F0;
+    border: 1px solid #B7EDD0;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+/* Meta row: venue · time */
+.lecture-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.lecture-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Attendance row */
+.lecture-attendence-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-label);
+}
+
+.lecture-att-label { font-weight: 500; }
+.lecture-att-value { font-weight: 700; color: var(--text-primary); }
+
+/* Card actions row */
+.lecture-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-manage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s;
+}
+
+.btn-manage:hover { background: #dbd6f7; color: var(--accent); }
+
+.btn-view-lecture {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    background: #F0EFF8;
+    color: var(--accent);
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s;
+}
+
+.btn-view-lecture:hover { background: var(--accent-light); color: var(--accent); }
+
+/* Floating bottom bar on lecture list page */
+.lecture-page-fab {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border-radius: 99px;
+    padding: 10px 20px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.14);
+}
+
+/* Create Lecture page */
+.create-lecture-wrap {
+    max-width: 500px;
+    margin: 0 auto;
+    padding-top: 20px;
+}
+
+.create-lecture-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.create-lecture-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+}
+
+.form-control-icon-wrap {
+    position: relative;
+}
+
+.form-control-icon-wrap svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.form-control-icon-wrap .form-control {
+    padding-left: 38px;
+}
+
+.info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text-label);
+    margin-top: 20px;
+    line-height: 1.5;
+}
+
+.info-banner svg { flex-shrink: 0; margin-top: 1px; }

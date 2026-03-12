@@ -1,0 +1,95 @@
+@model attendees.DTOs.LectureDto
+@{
+    var course = (attendees.Models.Course)ViewBag.Course;
+    ViewData["Title"] = $"Create Lecture — {course.CourseCode}";
+}
+
+<a class="back-link" asp-controller="Lectures" asp-action="Index" asp-route-courseId="@Model.CourseId">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back to Lectures
+</a>
+
+<div class="create-lecture-wrap">
+    <div class="create-lecture-title">Create Lecture</div>
+    <div class="create-lecture-sub">Fill in the details to schedule a new academic session</div>
+
+    <div class="details-section">
+        <form asp-action="Create" asp-controller="Lectures" method="post">
+            <div asp-validation-summary="ModelOnly" style="color:#E74C3C;font-size:13px;margin-bottom:14px;"></div>
+
+            <input type="hidden" asp-for="CourseId" />
+
+            <!-- Lecture Title -->
+            <div class="form-group">
+                <label asp-for="LectureTitle" class="form-label">Lecture Name</label>
+                <div class="form-control-icon-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/>
+                        <line x1="12" y1="4" x2="12" y2="20"/>
+                    </svg>
+                    <input asp-for="LectureTitle" class="form-control" placeholder="Enter lecture title" />
+                </div>
+                <span asp-validation-for="LectureTitle" class="field-validation-error"></span>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+                <label asp-for="Date" class="form-label">Date</label>
+                <div class="form-control-icon-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <input asp-for="Date" class="form-control" type="date"
+                           value="@Model.Date.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="Date" class="field-validation-error"></span>
+            </div>
+
+            <!-- Time -->
+            <div class="form-group">
+                <label asp-for="Time" class="form-label">Time</label>
+                <div class="form-control-icon-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <input asp-for="Time" class="form-control" type="time" placeholder="08:30" />
+                </div>
+                <span asp-validation-for="Time" class="field-validation-error"></span>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+                <label asp-for="Location" class="form-label">Location / Venue</label>
+                <div class="form-control-icon-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <input asp-for="Location" class="form-control" placeholder="Enter lecture location" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Create Lecture
+            </button>
+        </form>
+    </div>
+
+    <!-- Info banner -->
+    <div class="info-banner">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6C5CE7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        The lecture details will be instantly shared with the <strong>@course.CourseCode</strong> student group via their dashboard and push notifications.
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,41 @@
+@model attendees.DTOs.CourseDto
+@{
+    ViewData["Title"] = "Create Course";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="max-width:460px;margin:40px auto;">
+    <a class="back-link" asp-controller="Dashboard" asp-action="Index">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Dashboard
+    </a>
+
+    <div class="details-section">
+        <div class="modal-title" style="margin-bottom:4px;">Create New Course</div>
+        <div class="modal-subtitle">Set up a new academic session for your students.</div>
+
+        <form asp-action="Create" asp-controller="Courses" method="post">
+            <div asp-validation-summary="ModelOnly" style="color:#E74C3C;font-size:13px;margin-bottom:12px;"></div>
+
+            <div class="form-group">
+                <label asp-for="CourseName" class="form-label">Course Title</label>
+                <input asp-for="CourseName" class="form-control" placeholder="Enter course title" />
+                <span asp-validation-for="CourseName" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CourseCode" class="form-label">Course Code (Optional)</label>
+                <input asp-for="CourseCode" class="form-control" placeholder="e.g. CS-101" />
+            </div>
+
+            <button type="submit" class="btn-primary">Create</button>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn-cancel" style="display:block;text-align:center;margin-top:8px;">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

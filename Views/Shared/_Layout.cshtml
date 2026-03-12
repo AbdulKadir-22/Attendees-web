@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Attendees</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- ═══ SIDEBAR ═════════════════════════════════════ -->
+    <aside class="sidebar">
+
+        <!-- Professor profile -->
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar">JD</div>
+            <div class="sidebar-profile-info">
+                <div class="sidebar-profile-name">Prof. John Doe</div>
+                <div class="sidebar-profile-role">Academic Admin</div>
+            </div>
+        </div>
+
+        <!-- Primary nav -->
+        <a class="sidebar-nav-item" asp-controller="Dashboard" asp-action="Index">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Home
+        </a>
+
+        <button class="sidebar-nav-item" onclick="openCourseModal()" style="border:none;background:none;text-align:left;width:100%;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add New Course
+        </button>
+
+        <!-- Course list -->
+        <div class="sidebar-section-label">Classes</div>
+
+        @if (ViewBag.Courses != null)
+        {
+            foreach (var c in (IEnumerable<attendees.Models.Course>)ViewBag.Courses)
+            {
+                <a class="sidebar-course-item" asp-controller="Lectures" asp-action="Index" asp-route-courseId="@c.Id">
+                    <span class="sidebar-dot"></span>
+                    @c.CourseCode
+                </a>
+            }
+        }
+
+        <div class="sidebar-spacer"></div>
+
+        <!-- Sign out -->
+        <a class="sidebar-signout" href="#">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Sign Out
+        </a>
+    </aside>
+
+    <!-- ═══ MAIN AREA ════════════════════════════════════ -->
+    <div class="main-area">
+
+        <!-- Top header -->
+        <div class="top-header">
+            <div class="top-header-title">@(ViewData["Title"] ?? "Dashboard")</div>
+            <div class="top-header-actions">
+                <button class="btn-filter">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                    </svg>
+                    Filter
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable content -->
+        <div class="page-content">
+            @RenderBody()
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══ ADD COURSE MODAL ═════════════════════════════ -->
+<div class="modal-overlay" id="courseModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeCourseModal()" type="button">&times;</button>
+        <div class="modal-title">Create New Course</div>
+        <div class="modal-subtitle">Set up a new academic session for your students.</div>
+
+        <form method="post" asp-controller="Courses" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label class="form-label" for="modalCourseName">Course Title</label>
+                <input class="form-control" id="modalCourseName" name="CourseName"
+                       type="text" placeholder="Enter course title" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="modalCourseCode">Course Code (Optional)</label>
+                <input class="form-control" id="modalCourseCode" name="CourseCode"
+                       type="text" placeholder="e.g. CS-101" />
+            </div>
+            <button type="submit" class="btn-primary">Create</button>
+            <button type="button" class="btn-cancel" onclick="closeCourseModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openCourseModal()  { document.getElementById('courseModal').classList.add('open'); }
+    function closeCourseModal() { document.getElementById('courseModal').classList.remove('open'); }
+    // Close on backdrop click
+    document.getElementById('courseModal').addEventListener('click', function(e) {
+        if (e.target === this) closeCourseModal();
+    });
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,77 @@
+@model attendees.Models.Course
+@{
+    ViewData["Title"] = Model.CourseName;
+}
+
+<a class="back-link" asp-controller="Dashboard" asp-action="Index">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back to Dashboard
+</a>
+
+<!-- Header -->
+<div class="details-header">
+    <div>
+        <div class="details-title">@Model.CourseName</div>
+        <div class="details-code">@Model.CourseCode &nbsp;·&nbsp; Created @Model.CreatedAt.ToString("MMM dd, yyyy")</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+        <a class="btn-outline" asp-controller="Courses" asp-action="Create">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Lecture
+        </a>
+
+        <form asp-action="Delete" asp-controller="Courses" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this course?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-danger-outline">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+                    <path d="M9 6V4h6v2"/>
+                </svg>
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Lectures section -->
+<div class="details-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="details-section-title" style="margin-bottom:0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Lectures
+        </div>
+        <a class="btn-outline" asp-controller="Lectures" asp-action="Index" asp-route-courseId="@Model.Id">
+            View Lecture List
+        </a>
+    </div>
+    <div class="details-placeholder">
+        Click "View Lecture List" to manage scheduled sessions for @Model.CourseCode.
+    </div>
+</div>
+
+
+<!-- Students section -->
+<div class="details-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="details-section-title" style="margin-bottom:0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            </svg>
+            Students
+        </div>
+        <a class="btn-outline" asp-controller="Students" asp-action="Index" asp-route-courseId="@Model.Id">
+            View Student List
+        </a>
+    </div>
+    <div class="details-placeholder">
+        Click "View Student List" to manage enrolled students for this course.
+    </div>
+</div>
+
